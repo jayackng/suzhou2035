@@ -18,12 +18,13 @@ const steps = ["report", "scene", "interview0", "interview1", "decision"];
 // meters        - the shared city values owned by App
 // onApplyPolicy - asks App to apply the signed policy to the shared meters
 // onRestoreMeters - asks App to put the meters back to a saved baseline
+// nextChapter   - the next chapter object, or undefined on the last chapter
 // onNextChapter - asks App to open the next chapter
 // onBack        - asks App to return to the Chapter Hub
 function ChapterScreen({
   chapter,
   meters,
-  isLastChapter,
+  nextChapter,
   onApplyPolicy,
   onRestoreMeters,
   onNextChapter,
@@ -62,19 +63,10 @@ function ChapterScreen({
     setCurrentStep("report");
   }
 
-  // CLASS 8: Leaving after signing but before Continue means the chapter is not finished,
-  // so the meters go back to where this chapter started.
-  function handleBack() {
-    if (isPolicyConfirmed) {
-      onRestoreMeters(chapterStartMeters);
-    }
-    onBack();
-  }
-
   return (
     <main className={`chapter-screen chapter-screen--dark${isPolicyConfirmed ? " chapter-screen--result" : ""}`}>
       <header className="game-topbar">
-        <button type="button" className="text-button" onClick={handleBack}>
+        <button type="button" className="text-button" onClick={onBack}>
           ← Chapter Hub
         </button>
 
@@ -96,7 +88,7 @@ function ChapterScreen({
         {currentStep === "report" && (
           <ReportCard
             report={chapter.report}
-            chapterNumber={chapter.id}
+            chapterId={chapter.id}
             chapterTitle={chapter.title}
             sceneTitle={chapter.scene.title}
             onContinue={() => setCurrentStep("scene")}
@@ -106,7 +98,7 @@ function ChapterScreen({
         {currentStep === "scene" && (
           <CanalScene
             scene={chapter.scene}
-            nextName={chapter.characters[0].name}
+            nextCharacterName={chapter.characters[0].name}
             onBack={() => setCurrentStep("report")}
             onContinue={() => setCurrentStep("interview0")}
           />
@@ -139,7 +131,7 @@ function ChapterScreen({
             policy={selectedPolicy}
             before={chapterStartMeters}
             after={meters}
-            isLastChapter={isLastChapter}
+            nextChapter={nextChapter}
             onRestart={handleRestart}
             onNextChapter={onNextChapter}
           />

@@ -1,7 +1,8 @@
 import React from "react";
 
 // CLASS 7: This reusable result reads data through props and sends restart to the parent.
-function PolicyResult({ policy, before, after, isLastChapter, onRestart, onNextChapter }) {
+// CLASS 9: nextChapter is the next chapter object, or undefined on the last chapter.
+function PolicyResult({ policy, before, after, nextChapter, onRestart, onNextChapter }) {
   return (
     <article className="policy-desk">
       <section className="policy-decree policy-result" aria-label="Policy result">
@@ -25,16 +26,18 @@ function PolicyResult({ policy, before, after, isLastChapter, onRestart, onNextC
           })}
         </ul>
         <p role="status">
-          {isLastChapter
-            ? "Your decree has taken effect. This is the last chapter built so far. Restart to explore another policy."
-            : "Your decree has taken effect. Continue to the next chapter, or restart to explore another policy."}
+          {nextChapter
+            ? "Your decree has taken effect. Continue to the next chapter, or restart to explore another policy."
+            : "Your decree has taken effect. This is the last chapter built so far. Restart to explore another policy."}
         </p>
         <div className="policy-result__actions">
           {/* CLASS 8: Restart resets only this chapter. */}
           <button type="button" className="story-button story-button--secondary" onClick={onRestart}>Restart chapter</button>
-          {/* CLASS 8: Continue appears only after signing, and never on the final chapter. */}
-          {!isLastChapter && (
-            <button type="button" className="story-button" onClick={onNextChapter}>Continue to next chapter →</button>
+          {/* CLASS 9: Continue appears only after signing, and only when a next chapter exists. */}
+          {nextChapter && (
+            <button type="button" className="story-button" onClick={onNextChapter}>
+              Continue to Chapter {nextChapter.id} →
+            </button>
           )}
         </div>
       </section>

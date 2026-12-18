@@ -12,7 +12,7 @@ import CityIllustration from "./components/CityIllustration";
 import ChapterHub from "./components/ChapterHub";
 import ChapterScreen from "./components/ChapterScreen";
 
-// CLASS 8: Chapter content and the starting meters come from data files.
+// Chapter content and the starting meters come from data files.
 import hubChapters from "./data/chapters";
 import { gameChapters, initialMeters } from "./data/gameChapters";
 import { applyPolicyEffects } from "./data/policyEffects";
@@ -24,37 +24,36 @@ function App() {
   // Which main screen is visible: "home", "chapterHub" or "chapter".
   const [currentScreen, setCurrentScreen] = useState("home");
 
-  // CLASS 8: SHARED state. Meters belong to the whole game, not to one chapter.
+  // SHARED state. Meters belong to the whole game, not to one chapter.
+  // Every chapter changes the same values, so they survive a chapter change.
   const [meters, setMeters] = useState(initialMeters);
 
-  // CLASS 8: SHARED state. Zero-indexed: 0 = Chapter 1, 1 = Chapter 2.
-  // It also marks how far the player has progressed.
+  // SHARED state. Zero-indexed: 0 = Chapter 1, 1 = Chapter 2.
   const [currentChapterIndex, setCurrentChapterIndex] = useState(0);
 
-  // CLASS 8: A chapter asks App to apply its signed policy to the shared meters.
+  // CLASS 9: hasStarted separates "Begin" from "Resume" in the Chapter Hub.
+  const [hasStarted, setHasStarted] = useState(false);
+
+  // CLASS 9: Array indexes start at 0; chapter ids start at 1.
+  const currentChapter = gameChapters[currentChapterIndex];
+  const nextChapter = gameChapters[currentChapterIndex + 1];
+
+  // CLASS 9: Begin and Resume open the same active chapter.
+  function handleOpenChapter() {
+    setHasStarted(true);
+    setCurrentScreen("chapter");
+  }
+
+  // The chapter sends a policy; App updates the shared meters.
   function handleApplyPolicy(policy) {
     setMeters((previous) => applyPolicyEffects(previous, policy.effects));
   }
 
-  // CLASS 8: A chapter asks App to restore its baseline. Earlier chapters stay untouched.
-  function handleRestoreMeters(baselineMeters) {
-    setMeters(baselineMeters);
-  }
-
-  // CLASS 8: Continue keeps the meters and moves the game to the next chapter.
+  // CLASS 9: Move to the next chapter without resetting the shared meters.
   function handleNextChapter() {
-    setCurrentChapterIndex((previous) => previous + 1);
+    if (!nextChapter) return;
+    setCurrentChapterIndex(currentChapterIndex + 1);
   }
-
-  // Build the hub list: finished chapters show "Completed", the current one opens,
-  // and everything after it stays locked.
-  const hubList = hubChapters.map((chapter, index) => ({
-    ...chapter,
-    available: index === currentChapterIndex && index < gameChapters.length,
-    statusLabel: index < currentChapterIndex ? "Completed ✓" : undefined,
-  }));
-
-  const isLastChapter = currentChapterIndex === gameChapters.length - 1;
 
   return (
     <>
@@ -86,25 +85,29 @@ function App() {
 
       {currentScreen === "chapterHub" && (
         <ChapterHub
-          chapters={hubList}
+          chapters={hubChapters}
+          activeChapterId={currentChapter.id}
+          hasStarted={hasStarted}
           onBack={() => setCurrentScreen("home")}
-          onSelectChapter={() => setCurrentScreen("chapter")}
+          onSelectChapter={handleOpenChapter}
         />
       )}
 
-      {/* CLASS 8: One ChapterScreen shows every chapter. */}
-      {/* A new key gives each chapter a fresh local state when currentChapterIndex changes. */}
-      {currentScreen === "chapter" && (
-        <ChapterScreen
-          key={currentChapterIndex}
-          chapter={gameChapters[currentChapterIndex]}
-          meters={meters}
-          isLastChapter={isLastChapter}
-          onApplyPolicy={handleApplyPolicy}
-          onRestoreMeters={handleRestoreMeters}
-          onNextChapter={handleNextChapter}
-          onBack={() => setCurrentScreen("chapterHub")}
-        />
+      {/* CLASS 9: Once the game starts, ChapterScreen stays mounted and is only hidden. */}
+      {/* Resume then returns to the same screen. A new key (the chapter id) rebuilds it for the next chapter. */}
+      {hasStarted && (
+        <div hidden={currentScreen !== "chapter"}>
+          <ChapterScreen
+            key={currentChapter.id}
+            chapter={currentChapter}
+            meters={meters}
+            nextChapter={nextChapter}
+            onApplyPolicy={handleApplyPolicy}
+            onRestoreMeters={setMeters}
+            onNextChapter={handleNextChapter}
+            onBack={() => setCurrentScreen("chapterHub")}
+          />
+        </div>
       )}
 
       {isAboutOpen && (

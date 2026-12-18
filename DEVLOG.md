@@ -135,3 +135,37 @@ The `key={currentChapterIndex}` gives each chapter a fresh local state, so Chapt
 **Solutions:** `ChapterScreen` remembers the meters from when the chapter opened (`useState(() => meters)`). Leaving the chapter after signing, or pressing Restart, calls `onRestoreMeters` with that saved baseline, so only the current chapter resets and earlier chapters keep their results.
 
 **Improvement for next time:** Add the Resume logic so the hub can return a player to the exact screen they left. Right now going back to the hub restarts that chapter from its report. I also want to replace the placeholder images in Chapters 2 and 3 with my own artwork.
+
+---
+
+## Log #9: Resume, Hub Status & Connecting Three Chapters
+**Goal:** Finish the reusable chapter system so the player can leave a chapter, come back with Resume, and move through three connected chapters that share one set of city meters.
+
+**What I Did:** Added `hasStarted` to `App` so the Chapter Hub can tell "Begin" from "Resume". The hub now gives every card a status: Completed for earlier chapters, Begin or Resume for the active one, and Locked for the rest. I gave `ReportCard`, `CanalScene` and `PolicyResult` clearer props (`chapterId`, `nextCharacterName`, `nextChapter`) so nothing chapter-specific is hard-coded. The Continue button now reads "Continue to Chapter 2" and only appears when a next chapter exists. Chapter 3 follows the same data structure as Chapter 2, and I checked all of its image paths exist. I tested Continue and Restart through all three chapters.
+
+**Why App owns the meters:** The city values do not belong to one chapter. Every policy in every chapter adds to the same four scores, and they must still be there when the chapter changes. If `ChapterScreen` owned them, each new chapter would rebuild its own copy and start back at 62 / 55 / 58 / 48. Because `App` lives for the whole game, the values survive. `ChapterScreen` only reports what the player chose, and `App` does the math and sends the new numbers back down.
+
+**Code excerpt (CLASS 9):**
+```jsx
+// ChapterHub.jsx: each card gets a status from the active chapter
+const isCurrentChapter = chapter.id === activeChapterId;
+let statusLabel = "Locked";
+if (chapter.id < activeChapterId) {
+  statusLabel = "Completed";
+} else if (isCurrentChapter) {
+  statusLabel = hasStarted ? "Resume →" : "Begin →";
+}
+
+// App.jsx: keep the chapter mounted but hidden, so Resume returns to the same screen
+{hasStarted && (
+  <div hidden={currentScreen !== "chapter"}>
+    <ChapterScreen key={currentChapter.id} chapter={currentChapter} meters={meters} />
+  </div>
+)}
+```
+
+**Challenges:** In my Class 8 version, leaving a chapter after signing a decree threw the decision away. I had written code that reset the meters when you went back to the hub, to stop the effects being applied twice. That meant "Chapter Hub" quietly deleted the player's choice, and there was no way to return to where they were.
+
+**Solutions:** I removed that reset and stopped unmounting the chapter. `App` now keeps `ChapterScreen` mounted and only hides it with the `hidden` attribute, so its local state (current step, selected policy, confirmed decree) survives. Resume shows the same screen, and the policy is never applied again, because signing only happens once. A new `key` rebuilds `ChapterScreen` only when the chapter changes.
+
+**Improvement for next time:** Resume only lasts while the page is open, so refreshing the browser starts a new game. I could save `meters`, `currentChapterIndex` and `hasStarted` with `localStorage`. I also still need to replace my placeholder images in Chapters 2 and 3 with my own artwork.

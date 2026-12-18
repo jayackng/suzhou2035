@@ -2,7 +2,8 @@
 import React from "react";
 
 // Receive report content and a navigation function through props.
-function ReportCard({ report, chapterNumber, chapterTitle, sceneTitle, onContinue }) {
+// CLASS 9: chapterId, chapterTitle and sceneTitle make the card reusable for every chapter.
+function ReportCard({ report, chapterId, chapterTitle, sceneTitle, onContinue }) {
   // Return the report and mission layouts as one screen.
   return (
     // report-layout places the report beside the mission card.
@@ -54,7 +55,7 @@ function ReportCard({ report, chapterNumber, chapterTitle, sceneTitle, onContinu
       {/* The mission card explains the player's task and next action. */}
       <aside className="mission-card">
         {/* Display the current chapter number. */}
-        <p className="screen-eyebrow">Chapter {String(chapterNumber).padStart(2, "0")}</p>
+        <p className="screen-eyebrow">Chapter {String(chapterId).padStart(2, "0")}</p>
 
         {/* Display the chapter theme. */}
         <h2>{chapterTitle}</h2>

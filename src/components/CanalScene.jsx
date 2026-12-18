@@ -2,7 +2,8 @@
 import React from "react";
 
 // Receive scene data and two navigation functions through props.
-function CanalScene({ scene, nextName, onBack, onContinue }) {
+// CLASS 9: nextCharacterName is passed in, so no character name is hard-coded here.
+function CanalScene({ scene, nextCharacterName, onBack, onContinue }) {
   // Return the complete field-visit screen.
   return (
     // Reuse the shared story-card style and add a scene-specific class.
@@ -40,7 +41,7 @@ function CanalScene({ scene, nextName, onBack, onContinue }) {
 
           {/* Run the onContinue callback supplied by ChapterOne. */}
           <button type="button" className="story-button" onClick={onContinue}>
-            Continue to {nextName} →
+            Continue to {nextCharacterName} →
           </button>
         </div>
       </div>

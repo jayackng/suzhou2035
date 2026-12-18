@@ -2,8 +2,9 @@ import React from "react";
 import ChapterCard from "./ChapterCard";
 
 // ChapterHub receives navigation functions from App instead of owning screen state.
-// CLASS 8: App now decides which chapters are open, so the list arrives as a prop.
-function ChapterHub({ chapters, onBack, onSelectChapter }) {
+// CLASS 9: App supplies the active chapter and whether the game has started.
+// The hub uses them to label each card Completed, Begin, Resume or Locked.
+function ChapterHub({ chapters, activeChapterId, hasStarted, onBack, onSelectChapter }) {
   return (
     <main className="hub-screen">
       <header className="game-topbar">
@@ -23,14 +24,25 @@ function ChapterHub({ chapters, onBack, onSelectChapter }) {
 
         <div className="chapter-list">
           {/* map() creates one ChapterCard for every object in the data array. */}
-          {chapters.map((chapter, index) => (
-            /* key helps React identify each card when the list changes. */
-            <ChapterCard
-              key={chapter.id}
-              chapter={chapter}
-              onSelect={() => onSelectChapter(index)}
-            />
-          ))}
+          {chapters.map((chapter) => {
+            // CLASS 9: Only the active chapter can open.
+            const isCurrentChapter = chapter.id === activeChapterId;
+            let statusLabel = "Locked";
+            if (chapter.id < activeChapterId) {
+              statusLabel = "Completed";
+            } else if (isCurrentChapter) {
+              statusLabel = hasStarted ? "Resume →" : "Begin →";
+            }
+
+            return (
+              /* key helps React identify each card when the list changes. */
+              <ChapterCard
+                key={chapter.id}
+                chapter={{ ...chapter, available: isCurrentChapter, statusLabel }}
+                onSelect={onSelectChapter}
+              />
+            );
+          })}
         </div>
       </section>
     </main>
